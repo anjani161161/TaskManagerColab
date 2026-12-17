@@ -26,6 +26,7 @@ export interface Todo {
 // >>> ADD YOUR NEW TYPES BELOW THIS LINE <<<
 //   B: TodoFilter  (see your task card)
 //   C: TodoUpdate  (see your task card)
+export type TodoUpdate = Partial<Omit<Todo, "id">>;
 
 export interface TodoFilter {
   done?: boolean;
@@ -38,6 +39,7 @@ export interface TodoFilter {
 // When your feature is finished, edit THIS line and add your feature name.
 //   A -> "add"     B -> "filter"     C -> "update-delete"
 // (Yes, all three of you edit the same line. Expect a conflict!)
+export const FEATURES_DONE: string[] = ["starter", "update-delete"];
 export const FEATURES_DONE: string[] = ["starter", "add", "filter"];
 
 
@@ -69,6 +71,54 @@ export class TodoManager {
   //   Start your block with   // ----- Person X: what you built -----
   //   End your block with     // ----- end of Person X -----
   //   (the end line keeps your code in one piece when Git merges it)
+    // ----- Person C: update / delete -----
+  update(id: number, changes: TodoUpdate): Todo {
+    const todo = this.todos.find((t) => t.id === id);
+    if (todo === undefined) {
+      throw new Error(`Todo ${id} not found`);
+    }
+    if (changes.title !== undefined) todo.title = changes.title;
+    if (changes.done !== undefined) todo.done = changes.done;
+    if (changes.priority !== undefined) todo.priority = changes.priority;
+    return todo;
+  }
+
+  toggle(id: number): Todo {
+    const todo = this.todos.find((t) => t.id === id);
+    if (todo === undefined) {
+      throw new Error(`Todo ${id} not found`);
+    }
+    todo.done = !todo.done;
+    return todo;
+  }
+
+  remove(id: number): boolean {
+    const before = this.todos.length;
+    this.todos = this.todos.filter((t) => t.id !== id);
+    return this.todos.length < before;
+  }
+
+  removeCompleted(): number {
+    const before = this.todos.length;
+    this.todos = this.todos.filter((t) => !t.done);
+    return before - this.todos.length;
+  }
+
+  markAllDone(): number {
+    let changed = 0;
+    for (const todo of this.todos) {
+      if (!todo.done) {
+        todo.done = true;
+        changed++;
+      }
+    }
+    return changed;
+  }
+
+  clearAll(): void {
+    this.todos = [];
+  }
+  // ----- end of Person C -----
 
   // ----- Person A: add / bulk add -----
   add(title: string, priority: Priority = "medium"): Todo {
