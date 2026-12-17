@@ -27,12 +27,18 @@ export interface Todo {
 //   B: TodoFilter  (see your task card)
 //   C: TodoUpdate  (see your task card)
 
+export interface TodoFilter {
+  done?: boolean;
+  priority?: Priority;
+  search?: string;
+}
+
 
 // ---------- 2. PROGRESS TRACKER --------------------------------------
 // When your feature is finished, edit THIS line and add your feature name.
 //   A -> "add"     B -> "filter"     C -> "update-delete"
 // (Yes, all three of you edit the same line. Expect a conflict!)
-export const FEATURES_DONE: string[] = ["starter"];
+export const FEATURES_DONE: string[] = ["starter", "filter"];
 
 
 // ---------- 3. THE TODO MANAGER --------------------------------------
@@ -63,4 +69,33 @@ export class TodoManager {
   //   Start your block with   // ----- Person X: what you built -----
   //   End your block with     // ----- end of Person X -----
   //   (the end line keeps your code in one piece when Git merges it)
+
+  // ----- Person B: getAll, getById, and filter -----
+  getAll(): Todo[] {
+    return this.todos.map((t) => ({ ...t }));
+  }
+
+  getById(id: number): Todo | undefined {
+    const todo = this.todos.find((t) => t.id === id);
+    return todo ? { ...todo } : undefined;
+  }
+
+  filter(criteria: TodoFilter): Todo[] {
+    const query = criteria.search?.trim().toLowerCase();
+    return this.todos
+      .filter((t) => {
+        if (criteria.done !== undefined && t.done !== criteria.done) {
+          return false;
+        }
+        if (criteria.priority !== undefined && t.priority !== criteria.priority) {
+          return false;
+        }
+        if (query && !t.title.toLowerCase().includes(query)) {
+          return false;
+        }
+        return true;
+      })
+      .map((t) => ({ ...t }));
+  }
+  // ----- end of Person B -----
 }
