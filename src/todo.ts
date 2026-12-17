@@ -39,8 +39,7 @@ export interface TodoFilter {
 // When your feature is finished, edit THIS line and add your feature name.
 //   A -> "add"     B -> "filter"     C -> "update-delete"
 // (Yes, all three of you edit the same line. Expect a conflict!)
-export const FEATURES_DONE: string[] = ["starter", "update-delete"];
-export const FEATURES_DONE: string[] = ["starter", "add", "filter"];
+export const FEATURES_DONE: string[] = ["starter", "add", "filter", "update-delete"];
 
 
 // ---------- 3. THE TODO MANAGER --------------------------------------
@@ -161,7 +160,7 @@ export class TodoManager {
     return todo ? { ...todo } : undefined;
   }
 
-  filter(criteria: TodoFilter): Todo[] {
+   filter(criteria: TodoFilter = {}): Todo[] {
     const query = criteria.search?.trim().toLowerCase();
     return this.todos
       .filter((t) => {
@@ -177,6 +176,6 @@ export class TodoManager {
         return true;
       })
       .map((t) => ({ ...t }));
-  }
+    }
   // ----- end of Person B -----
 }
