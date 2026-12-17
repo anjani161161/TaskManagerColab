@@ -28,11 +28,19 @@ export interface Todo {
 //   C: TodoUpdate  (see your task card)
 export type TodoUpdate = Partial<Omit<Todo, "id">>;
 
+export interface TodoFilter {
+  done?: boolean;
+  priority?: Priority;
+  search?: string;
+}
+
+
 // ---------- 2. PROGRESS TRACKER --------------------------------------
 // When your feature is finished, edit THIS line and add your feature name.
 //   A -> "add"     B -> "filter"     C -> "update-delete"
 // (Yes, all three of you edit the same line. Expect a conflict!)
 export const FEATURES_DONE: string[] = ["starter", "update-delete"];
+export const FEATURES_DONE: string[] = ["starter", "add", "filter"];
 
 
 // ---------- 3. THE TODO MANAGER --------------------------------------
@@ -111,4 +119,64 @@ export class TodoManager {
     this.todos = [];
   }
   // ----- end of Person C -----
+
+  // ----- Person A: add / bulk add -----
+  add(title: string, priority: Priority = "medium"): Todo {
+    const trimmed = title.trim();
+    if (trimmed === "") {
+      throw new Error("Title cannot be empty");
+    }
+
+    const todo: Todo = {
+      id: this.nextId,
+      title: trimmed,
+      done: false,
+      priority,
+    };
+
+    this.nextId++;
+    this.todos.push(todo);
+    return todo;
+  }
+
+  addMany(titles: string[]): Todo[] {
+    const created: Todo[] = [];
+    for (const title of titles) {
+      if (title.trim() === "") {
+        continue;
+      }
+      created.push(this.add(title));
+    }
+    return created;
+  }
+  // ----- end of Person A -----
+
+  // ----- Person B: getAll, getById, and filter -----
+  getAll(): Todo[] {
+    return this.todos.map((t) => ({ ...t }));
+  }
+
+  getById(id: number): Todo | undefined {
+    const todo = this.todos.find((t) => t.id === id);
+    return todo ? { ...todo } : undefined;
+  }
+
+  filter(criteria: TodoFilter): Todo[] {
+    const query = criteria.search?.trim().toLowerCase();
+    return this.todos
+      .filter((t) => {
+        if (criteria.done !== undefined && t.done !== criteria.done) {
+          return false;
+        }
+        if (criteria.priority !== undefined && t.priority !== criteria.priority) {
+          return false;
+        }
+        if (query && !t.title.toLowerCase().includes(query)) {
+          return false;
+        }
+        return true;
+      })
+      .map((t) => ({ ...t }));
+  }
+  // ----- end of Person B -----
 }
